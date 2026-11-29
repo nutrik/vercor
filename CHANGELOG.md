@@ -24,6 +24,9 @@ versioning; pre-releases may still refine new contracts.
 
 ### Changed
 
+- Upgrade the optional JCM dependency to 3.1.0. Keep month-start interpolation
+  of the packaged SPEEDY climatology for prescribed daily land exchange.
+
 - Compile bilinear corner accumulation and vector projection, parent-support
   counts and state-mask predicates to reduce eager CPU/CUDA dispatch while
   preserving numerical checks and interpolation behavior. Add isolated state

@@ -160,7 +160,7 @@ def test_native_validation_uses_released_model_versions() -> None:
     pytest.importorskip("veris")
     pytest.importorskip("jcm")
     assert Version(importlib.metadata.version("veris")) >= Version("0.2.3")
-    assert importlib.metadata.version("jcm") == "3.0.0"
+    assert importlib.metadata.version("jcm") == "3.1.0"
 
 
 @pytest.mark.slow

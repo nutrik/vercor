@@ -171,10 +171,9 @@ The JCM marine forcing extension in layer 3 delegates native ForcingData
 selection/copying and SPEEDY forcing. Layer 4 composes independently weighted
 surface fields; lifecycle/runtime layers install the term and carry arrays.
 
-28. `tools/install_coupled_models.py` reads released JCM wheel metadata and
-    resolves all non-JAX native requirements normally. Only JCM 3.0.0's JAX
-    upper bound is overridden for the released Veris 0.2.1 combined lane.
-    `tests/test_native_dependency_install.py` guards the exact exception.
+28. The `jcm`, `veros`, and `veris` extras resolve JCM 3.1.0 and the other
+    released native models together. The JCM input loader in layer 2 requests
+    JCM's month-start interpolation for the land adapter in layer 14.
 
 Runtime contracts are built once with endpoint and fan-in validation. The state
 builder requires those prepared contracts; supplied state is always validated.

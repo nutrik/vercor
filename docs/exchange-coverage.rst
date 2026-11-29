@@ -175,9 +175,10 @@ a physical water budget.
 Released coupled models
 -----------------------
 
-Veris 0.2.3 requires JAX 0.10.2 or later. JCM 3.0.0 requires JAX 0.10 or
-later and below 0.11. The combined extras resolve with JAX 0.10.2.
-See :doc:`researchers/getting-started` for installation commands.
+The ``jcm`` extra pins JCM 3.1.0, which requires JAX 0.10 or later and
+excludes JAX 0.12.1.x. Veris 0.2.3 requires JAX 0.10.2 or later. Install the
+coupled extras together so the resolver selects a shared JAX version. See
+:doc:`researchers/getting-started` for installation commands.
 
 Earlier exchange-mask acceptance on 2026-10-19 passed 2,209 full stock tests,
 1,284 fast tests and
@@ -195,10 +196,10 @@ environment with Dinosaur 1.5.1 and Flax 0.12.10.
 Final source and coupling cleanup acceptance
 --------------------------------------------
 
-After the historical final-review I1 correction, actual stock Veros 1.7.0 uses
-the same Veris/JCM/JAX provenance above. Fresh full stock 2,294, fresh fast
-1,367 and fresh exact-fork native AD 15 tests pass without failures, errors
-or skips. Combined aggregate coverage passes the unchanged 90% gate at
+After the historical final-review I1 correction, the 2026-10-19 validation
+used stock Veros 1.7.0, Veris 0.2.1, JCM 3.0.0, and JAX 0.11.2. The full stock
+suite (2,294), fast suite (1,367), and exact-fork native AD suite (15) all
+passed without failures, errors, or skips. Combined aggregate coverage passes the unchanged 90% gate at
 92.58985493855678%: statements 8,411/8,889
 (94.62256721790978%) and branches 1,610/1,934
 (83.24715615305067%). These are separate native backend
