@@ -144,8 +144,8 @@ def test_load_jcm_coords_terrain_forcing_uses_expected_paths(
         calls["terrain"] = (path, coords)
         return "terrain"
 
-    def fake_forcing_from_file(path: Path, coords: Any) -> str:
-        calls["forcing"] = (path, coords)
+    def fake_forcing_from_file(path: Path, coords: Any, *, monthly_anchors: str) -> str:
+        calls["forcing"] = (path, coords, monthly_anchors)
         return "forcing"
 
     monkeypatch.setattr(
@@ -181,7 +181,7 @@ def test_load_jcm_coords_terrain_forcing_uses_expected_paths(
     assert forcing == "forcing"
     assert calls["resolution"] == 21
     assert calls["terrain"] == (expected_root / "terrain.nc", coords)
-    assert calls["forcing"] == (expected_root / "forcing.nc", coords)
+    assert calls["forcing"] == (expected_root / "forcing.nc", coords, "month_start")
     if input_data_directory is None:
         assert calls["package_name"] == "jcm.data.bc.t30.clim"
 
@@ -202,8 +202,8 @@ def test_load_jcm_inputs_scopes_h5netcdf_preference(
         lambda spectral_truncation: coords,
     )
 
-    def record_order(path: Path, coords: Any) -> str:
-        _ = path, coords
+    def record_order(path: Path, coords: Any, **kwargs: str) -> str:
+        _ = path, coords, kwargs
         observed_orders.append(tuple(xr.get_options()["netcdf_engine_order"]))
         return "loaded"
 

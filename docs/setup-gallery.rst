@@ -210,6 +210,13 @@ JCM
 Its pluggable dynamical-core interface currently ships with the `Dinosaur <https://github.com/neuralgcm/dinosaur>`__
 spectral backend and couples it to modular SPEEDY, Held-Suarez, and ECHAM-style physics packages.
 
+The bundled VerCOR setups use JCM 3.1.0 with SPEEDY. VerCOR loads the bundled
+monthly climatology with JCM's ``month_start`` option, which interpolates the
+monthly values to daily records for prescribed land exchange and preserves the
+forcing convention used with JCM 3.0.0. When loading a monthly climatology
+directly for ``JCMInputs``, pass ``monthly_anchors="month_start"`` to
+``ForcingData.from_file`` so prescribed land exchange receives daily records.
+
 
 Veris forcing conventions
 -------------------------

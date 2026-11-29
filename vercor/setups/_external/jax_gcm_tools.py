@@ -1,3 +1,5 @@
+"""Load JCM SPEEDY inputs and apply native parameter overrides."""
+
 from collections.abc import Mapping, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from importlib import resources
@@ -73,6 +75,10 @@ def load_jcm_coords_terrain_forcing(
     forcing_file = data_dir / "forcing.nc"
     with _prefer_h5netcdf():
         terrain = TerrainData.from_file(terrain_file, coords=coords)
-        forcing = ForcingData.from_file(forcing_file, coords=coords)
+        # Preserve the daily climatology used by the prescribed land exchange.
+        # JCM 3.1 otherwise keeps the 12 mid-month anchors as native records.
+        forcing = ForcingData.from_file(
+            forcing_file, coords=coords, monthly_anchors="month_start"
+        )
 
     return (coords, terrain, forcing)
