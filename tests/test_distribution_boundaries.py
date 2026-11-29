@@ -174,7 +174,7 @@ def test_runtime_metadata_separates_test_and_development_dependencies() -> None:
     extras = project["optional-dependencies"]
 
     assert extras["veros"] == ["veros>=1.7.0"]
-    assert extras["jcm"] == ["dinosaur>=1.5.0", "jcm==3.0.0"]
+    assert extras["jcm"] == ["dinosaur>=1.5.0", "jcm==3.1.0"]
     assert extras["veris"] == ["veris>=0.2.3"]
     assert extras["veros_ad"] == [
         f"veros @ git+{VEROS_AD_REPOSITORY}@{VEROS_AD_COMMIT}"

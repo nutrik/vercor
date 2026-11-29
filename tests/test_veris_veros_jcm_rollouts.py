@@ -2,6 +2,8 @@
 
 from typing import Any
 from pathlib import Path
+import subprocess
+import sys
 import jax
 import jax.numpy as jnp
 import numpy as np
@@ -144,3 +146,52 @@ def test_native_rollout_composes_current_surfaces_and_shared_output(
             np.testing.assert_allclose(
                 atm.field(name), np.asarray(expected.transpose("lat", "lon"))
             )
+
+
+def test_global_gallery_runs_with_packaged_jcm_forcing(tmp_path: Path) -> None:
+    """Advance the real global gallery for two days with its bundled JCM climatology."""
+    # Veros locks its native backend process-wide. This gallery uses native
+    # JAX kernels, whereas the small host fixture above uses NumPy kernels.
+    code = """
+from datetime import datetime
+import sys
+
+import numpy as np
+import xarray as xr
+
+from vercor import Clock
+from vercor.output import OutputTarget
+from vercor.setups.gallery.veris_veros_jcm import build_coupler
+
+clock = Clock(datetime(2000, 1, 3), 86400.0, 2, calendar="gregorian")
+coupler = build_coupler(clock=clock, log_level="error")
+initial = coupler.initial_state()
+final = coupler.run(initial, output=OutputTarget(sys.argv[1]))
+
+before = initial._component_state("ATM").payload.jcm_state
+after = final._component_state("ATM").payload.jcm_state
+assert int(after.step - before.step) == 96  # 48 half-hour native steps per day.
+assert np.isfinite(final.component("ATM").field("air_temperature")).all()
+
+wet = np.asarray(final.component("OCN").grid.binary_mask, dtype=bool)
+sst = np.asarray(final.component("OCN").field("sea_surface_temperature"))[wet]
+assert np.isfinite(sst).all()
+assert np.any(sst != np.asarray(initial.component("OCN").field("sea_surface_temperature"))[wet])
+ice = np.asarray(final.component("CICE").field("ice_fraction"))
+assert np.isfinite(ice).all() and ((ice >= 0) & (ice <= 1)).all()
+assert np.any(ice[wet] > 0)
+
+with xr.open_dataset(f"{sys.argv[1]}/atm.snapshot.nc") as snapshot:
+    assert np.isfinite(snapshot["sea_surface_temperature"]).all()
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", code, str(tmp_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    log = tmp_path / "native-run.log"
+    log.write_text(result.stdout + result.stderr, encoding="utf-8")
+    assert (
+        result.returncode == 0
+    ), f"ERROR global JCM gallery failed, see {log}: {result.stderr[-700:]}"

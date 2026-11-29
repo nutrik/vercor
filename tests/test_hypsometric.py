@@ -17,11 +17,7 @@ def _float_dtype_of(x: jnp.ndarray) -> jnp.dtype:
     x_jnp = _to_jax_numpy(x)
     if jnp.issubdtype(x_jnp.dtype, jnp.floating):
         return x_jnp.dtype
-    # fallback
-
-    out: jnp.dtype = jnp.float32
-
-    return out
+    return jnp.dtype(jnp.float32)
 
 
 def test_shapes_and_floating_dtype() -> None:

@@ -293,3 +293,21 @@ def test_land_static_fields_keep_spatial_axes_with_daily_inputs(
         )
         assert jnp.shape(field) == expected.shape
         np.testing.assert_array_equal(field, expected)
+
+
+def test_packaged_jcm_land_forcing_has_daily_records() -> None:
+    """Keep the bundled land climatology compatible with daily exchange."""
+    from vercor.setups import load_jcm_inputs, make_jcm_land
+
+    inputs = load_jcm_inputs()
+    ocean = RectilinearGrid(
+        "ocean",
+        longitude=np.array([90.0, 270.0]),
+        latitude=np.array([-45.0, 45.0]),
+        binary_mask=np.zeros((2, 2)),
+    )
+    land = make_jcm_land(inputs.coords, inputs.forcing, ocean)
+
+    assert land.spec.transfer.time_selection == "daily"
+    for name in ("land_surface_temperature", "soil_moisture"):
+        assert np.shape(land.spec.initial_fields[name]) == (365, *land.grid.shape)
